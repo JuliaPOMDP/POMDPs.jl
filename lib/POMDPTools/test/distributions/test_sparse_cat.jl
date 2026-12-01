@@ -20,6 +20,7 @@ let
     @inferred rand(Random.default_rng(), dt)
     
     # rand(::SparseCat)
+    Random.seed!(13) # global RNG, so StableRNG cannot be used here
     samples = Symbol[]
     N = 100_000
     for i in 1:N
@@ -31,7 +32,7 @@ let
     @test isapprox(count(samples.==:d)/N, pdf(d,:d), atol=0.005)
 
     # rand(rng, ::SparseCat)
-    rng = MersenneTwister(14)
+    rng = StableRNG(14)
     samples = Symbol[]
     N = 100_000
     @time for i in 1:N
@@ -43,6 +44,7 @@ let
     @test isapprox(count(samples.==:d)/N, pdf(d,:d), atol=0.005)
 
     # rand(::SparseCat, ::Integer)
+    Random.seed!(15) # global RNG, so StableRNG cannot be used here
     samples = rand(d, N)
     @test isapprox(count(samples.==:a)/N, pdf(d,:a), atol=0.005)
     @test isapprox(count(samples.==:b)/N, pdf(d,:b), atol=0.005)
