@@ -64,6 +64,8 @@ Use the solver to solve the specified problem, then run a simulation.
 
 This is designed to illustrate how solvers are expected to function. All solvers should be able to complete this standard test with the simple models in the POMDPModels package.
 
+The simulation uses a `StableRNG` with a fixed seed, so the returned reward is reproducible across Julia versions and platforms.
+
 Note that this does NOT test the optimality of the solution, but is only a smoke test to see if the solver interacts with POMDP models as expected.
 
 To run this with a solver called YourSolver, run
@@ -82,7 +84,7 @@ function test_solver(solver::Solver, problem::POMDP; max_steps=10, updater=nothi
         updater = POMDPs.updater(policy)
     end
 
-    sim = TestSimulator(MersenneTwister(1), max_steps)
+    sim = TestSimulator(StableRNG(1), max_steps)
 
     simulate(sim, problem, policy, updater, initialstate(problem))
 end
@@ -91,7 +93,7 @@ function test_solver(solver::Solver, problem::MDP; max_steps=10)
 
     policy = solve(solver, problem)
 
-    sim = TestSimulator(MersenneTwister(1), max_steps)
+    sim = TestSimulator(StableRNG(1), max_steps)
 
-    simulate(sim, problem, policy, rand(MersenneTwister(0), initialstate(problem)))
+    simulate(sim, problem, policy, rand(StableRNG(0), initialstate(problem)))
 end

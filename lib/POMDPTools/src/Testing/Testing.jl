@@ -2,6 +2,7 @@ module Testing
 
 using POMDPs
 using Random
+using StableRNGs: StableRNG
 
 export test_solver,
     probability_check,
