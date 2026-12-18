@@ -55,3 +55,20 @@ end
     @test has_consistent_observation_distributions(ToleranceTestPOMDP(), atol=1e-3)
     @test has_consistent_distributions(ToleranceTestPOMDP(), atol=1e-3)
 end
+
+@testset "test_solver" begin
+    # The simulation RNG is a fixed-seed StableRNG (#580), so repeated
+    # calls return exactly the same reward. RandomSolver is seeded the
+    # same way here so the policy itself is also reproducible.
+    pomdp = BabyPOMDP()
+    r1 = test_solver(RandomSolver(rng=StableRNG(1)), pomdp)
+    r2 = test_solver(RandomSolver(rng=StableRNG(1)), pomdp)
+    @test r1 isa Float64
+    @test r1 == r2
+
+    mdp = SimpleGridWorld()
+    r3 = test_solver(RandomSolver(rng=StableRNG(1)), mdp)
+    r4 = test_solver(RandomSolver(rng=StableRNG(1)), mdp)
+    @test r3 isa Float64
+    @test r3 == r4
+end
