@@ -58,11 +58,28 @@ Return the alpha vectors.
 """
 alphavectors(p::AlphaVectorPolicy) = p.alphas
 
-# The three functions below rely on beliefvec being implemented for the belief type 
+# The four functions below rely on beliefvec being implemented for the belief type 
 # Implementations of beliefvec are below
 function value(p::AlphaVectorPolicy, b)
     bvec = beliefvec(p.pomdp, p.n_states, b)
     maximum(dot(bvec,a) for a in p.alphas)
+end
+
+# Value of a specific action: the best alpha vector associated with `a`.
+# No backup is performed (see #504); an action with no alpha vector is
+# valued at -Inf, consistent with `actionvalues` below.
+function value(p::AlphaVectorPolicy, b, a)
+    bvec = beliefvec(p.pomdp, p.n_states, b)
+    best = -Inf
+    for i in eachindex(p.alphas)
+        if p.action_map[i] == a
+            temp_value = dot(bvec, p.alphas[i])
+            if temp_value > best
+                best = temp_value
+            end
+        end
+    end
+    return best
 end
 
 function action(p::AlphaVectorPolicy, b)
