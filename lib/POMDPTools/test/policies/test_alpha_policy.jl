@@ -28,6 +28,19 @@ let
     @test isapprox(actionvalues(policy, sparse_b0), [-16.0629, -19.4557])
     @test action(policy, sparse_b0) == false
 
+    # value(policy, b, a) for a specific action (#504)
+    @test isapprox(value(policy, b0, false), -16.0629)
+    @test isapprox(value(policy, b0, true), -19.4557)
+    @test isapprox(value(policy, sparse_b0, false), -16.0629)
+    @test value(policy, b0) == maximum(actionvalues(policy, b0))
+    @test value(policy, b0, action(policy, b0)) == value(policy, b0)
+
+    # an action with no alpha vector is valued at -Inf, as in actionvalues
+    partial_policy = AlphaVectorPolicy(pomdp, [[-16.0629, -36.5093]], [false])
+    @test isapprox(value(partial_policy, b0, false), -16.0629)
+    @test value(partial_policy, b0, true) == -Inf
+    @test actionvalues(partial_policy, b0) == [-16.0629, -Inf]
+
     # Bool_distribution (if it works for this, it should work for an arbitrary distribution)
     bd = initialstate(pomdp)
     @test action(policy, bd) == false 
