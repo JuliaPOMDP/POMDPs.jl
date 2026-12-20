@@ -131,7 +131,11 @@ function update(bu::DiscreteUpdater, b::DiscreteBelief, a, o)
 
     for (si, s) in enumerate(state_space)
 
-        if pdf(b, s) > 0.0
+        # Terminal states are skipped: receiving an observation means the
+        # previous state cannot have been terminal, and problem implementers
+        # are not required to define transition/observation from a terminal
+        # state. Transitions *into* a terminal state are still handled below.
+        if pdf(b, s) > 0.0 && !isterminal(pomdp, s)
             td = transition(pomdp, s, a)
 
             for (sp, tp) in weighted_iterator(td)

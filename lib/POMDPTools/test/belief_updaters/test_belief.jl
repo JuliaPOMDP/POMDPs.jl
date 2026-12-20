@@ -89,3 +89,32 @@ b_sparse_cat = SparseCat(b)
 b_sparse_cat = SparseCat(b; check_zeros=false)
 @test length(b_sparse_cat.vals) == length(b.state_list)
 @test isapprox(sum(b_sparse_cat.probs), 1.0; atol=eps())
+
+# DiscreteUpdater should not query terminal states (issue #471): receiving
+# an observation means the previous state cannot have been terminal, and
+# transition/observation need not be defined from a terminal state.
+# Transitions into a terminal state should still be handled.
+let
+    pomdp = QuickPOMDP(
+        states = 1:3,
+        actions = 1:1,
+        observations = 1:3,
+        transition = function (s, a)
+            s == 3 && error("transition called for terminal state")
+            return Deterministic(s + 1)
+        end,
+        observation = function (s, a, sp)
+            s == 3 && error("observation called for terminal state")
+            return Deterministic(sp)
+        end,
+        reward = s -> 0.0,
+        isterminal = ==(3),
+        initialstate = Deterministic(1),
+    )
+    up = DiscreteUpdater(pomdp)
+    b = DiscreteBelief(pomdp, [0.25, 0.25, 0.5])
+    # mass on the terminal state is dropped; o=2 only matches 1 -> 2
+    @test update(up, b, 1, 2).b == [0.0, 1.0, 0.0]
+    # transitioning into the terminal state still works; o=3 matches 2 -> 3
+    @test update(up, b, 1, 3).b == [0.0, 0.0, 1.0]
+end
