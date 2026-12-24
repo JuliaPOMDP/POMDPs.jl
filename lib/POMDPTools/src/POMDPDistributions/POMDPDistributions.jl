@@ -36,6 +36,10 @@ export
 include("implicit.jl")
 
 export
+    IndependentProduct
+include("independent_product.jl")
+
+export
     showdistribution
 include("pretty_printing.jl")
 

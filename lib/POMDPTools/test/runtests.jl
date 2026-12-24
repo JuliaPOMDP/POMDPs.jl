@@ -20,6 +20,7 @@ import CommonRLInterface
         include("distributions/test_bool.jl")
         include("distributions/test_deterministic.jl")
         include("distributions/test_implicit.jl")
+        include("distributions/test_independent_product.jl")
         include("distributions/test_pretty_printing.jl")
         include("distributions/test_sparse_cat.jl")
         include("distributions/test_uniform.jl")
