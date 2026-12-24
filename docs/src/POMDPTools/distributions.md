@@ -41,6 +41,14 @@ Uniform
 UnsafeUniform
 ```
 
+## Independent Product
+
+`IndependentProduct` combines several independent component distributions into a single distribution over combinations of their values, e.g. `IndependentProduct(SparseCat([1, 2], [0.5, 0.5]), BoolDistribution(0.9))` is a distribution over `(1, true)`, `(1, false)`, `(2, true)`, and `(2, false)`.
+
+```@docs
+IndependentProduct
+```
+
 ## Pretty Printing
 ```@docs
 showdistribution
