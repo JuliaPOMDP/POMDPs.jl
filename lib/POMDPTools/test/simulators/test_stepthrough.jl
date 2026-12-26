@@ -101,3 +101,36 @@ end
     @test all(isa.(hist, NamedTuple))
     @test length(hist) <= 10
 end
+
+@testset "stepthrough eltype" begin
+    # MDP: collect returns a concretely-typed vector, not Vector{Any}
+    m = SimpleGridWorld()
+    it = stepthrough(m, RandomPolicy(m), "s,a,sp,r,t", max_steps=10)
+    @test eltype(it) == NamedTuple{
+        (:s, :a, :sp, :r, :t),
+        Tuple{statetype(m), actiontype(m), statetype(m), Float64, Int},
+    }
+    hist = collect(it)
+    @test eltype(hist) == eltype(it)
+    @test isconcretetype(eltype(hist))
+
+    # Single-symbol spec: eltype is that field's type
+    it_r = stepthrough(m, RandomPolicy(m), "r", max_steps=10)
+    @test eltype(it_r) == Float64
+    @test collect(it_r) isa Vector{Float64}
+
+    # POMDP: observations are typed too; beliefs and info stay Any, since
+    # there is no trait guaranteeing an updater's belief type
+    p = BabyPOMDP()
+    it_p = stepthrough(p, RandomPolicy(p), "s,a,o,r,b,bp,info,t", max_steps=10)
+    @test eltype(it_p) == NamedTuple{
+        (:s, :a, :o, :r, :b, :bp, :info, :t),
+        Tuple{statetype(p), actiontype(p), obstype(p), Float64, Any, Any, Any, Int},
+    }
+    hist_p = collect(it_p)
+    @test eltype(hist_p) == eltype(it_p)
+
+    # Default specs collect without conversion errors
+    @test collect(stepthrough(m, RandomPolicy(m), max_steps=10)) isa Vector
+    @test collect(stepthrough(p, RandomPolicy(p), max_steps=10)) isa Vector
+end
