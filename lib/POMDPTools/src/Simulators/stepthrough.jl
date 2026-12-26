@@ -96,6 +96,37 @@ function Base.iterate(it::POMDPSimIterator, is::Tuple{Int,S,B} = (1, it.init_sta
     return (out_tuple(it, nt), (t+1, nt.sp, nt.bp))
 end
 
+# Element type of a step, so that `collect(stepthrough(...))` returns a
+# concretely-typed vector instead of `Vector{Any}`. The types of states,
+# actions, observations, rewards, and time follow from the problem type;
+# beliefs and the info fields have no type trait to draw on (an updater is
+# not required to return the same belief type it was given), so they are
+# `Any` rather than a guess that could make `collect` fail to convert a
+# step whose belief or info type differs from the first step's.
+_step_type(::Val{:s}, ::Type{M}) where {M} = statetype(M)
+_step_type(::Val{:sp}, ::Type{M}) where {M} = statetype(M)
+_step_type(::Val{:a}, ::Type{M}) where {M} = actiontype(M)
+_step_type(::Val{:o}, ::Type{M}) where {M<:POMDP} = obstype(M)
+_step_type(::Val{:r}, ::Type{M}) where {M} = Float64
+_step_type(::Val{:t}, ::Type{M}) where {M} = Int
+_step_type(::Val, ::Type{M}) where {M} = Any
+
+_spec_eltype(spec::Symbol, ::Type{M}) where {M} = _step_type(Val(spec), M)
+function _spec_eltype(spec::Tuple, ::Type{M}) where {M}
+    return NamedTuple{spec, Tuple{map(s -> _step_type(Val(s), M), spec)...}}
+end
+
+Base.IteratorEltype(::Type{<:MDPSimIterator}) = Base.HasEltype()
+Base.IteratorEltype(::Type{<:POMDPSimIterator}) = Base.HasEltype()
+
+function Base.eltype(::Type{MDPSimIterator{spec, M, P, RNG, S}}) where {spec, M, P, RNG, S}
+    return _spec_eltype(spec, M)
+end
+
+function Base.eltype(::Type{POMDPSimIterator{spec, M, P, U, RNG, B, S}}) where {spec, M, P, U, RNG, B, S}
+    return _spec_eltype(spec, M)
+end
+
 function out_tuple(it::Union{MDPSimIterator{spec}, POMDPSimIterator{spec}}, all::NamedTuple) where spec
     if isa(spec, Tuple)
         return NamedTupleTools.select(all, spec)
